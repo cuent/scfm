@@ -1,0 +1,37 @@
+[project]
+name = "interflow-vae"
+version = "0.1.0"
+description = "Hybrid VAE + Flow Matching experiments"
+requires-python = ">=3.10"
+
+dependencies = [
+    "lightning",
+    "matplotlib",
+    "munkres",
+    "numpy",
+    "pillow",
+    "pyyaml",
+    "scikit-learn",
+    "scipy",
+    "torch",
+    "torchdiffeq",
+    "torchvision>=0.15",
+    "tqdm",
+    "wandb",
+]
+
+[project.optional-dependencies]
+fid = [
+    "torchmetrics[image]",
+    "torch-fidelity",
+]
+dev = [
+    "black",
+    "ruff",
+    "ipython",
+    "jupyter",
+]
+
+[tool.black]
+line-length = 120
+target-version = ["py313"]

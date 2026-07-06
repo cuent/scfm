@@ -1,0 +1,125 @@
+data:
+  name: mnist
+  data_dir: ./data
+  train_val_split: [0.95, 0.05]
+  input_shape: [1, 28, 28]
+  batch_size: 512
+
+model:
+  name: gmm
+  latent_dim: 10
+  backbone: cnn
+  compile: true
+  prior:
+    n_components: 10
+  cnn:
+    encoder:
+      in_channels: 1
+      out_channels: 1
+      base_channels: 32
+      channel_mult: [1, 2]
+      num_res_blocks: 2
+      time_embed_dim: 128
+      dropout: 0.0
+    encoder_heads:
+      logvar_head_p: 4
+      logvar_downsample_steps: 1
+    decoder:
+      out_channels: 1
+      base_channels: 32
+      channel_mult: [1, 2]
+      num_res_blocks: 1
+      img_size: 28
+      logvar_const: 0.0
+      dropout: 0.0
+
+train:
+  max_epochs: 150
+  optimizer: adamW
+  learning_rate: 0.001
+  optimizer_betas: [0.9, 0.95]
+  decay_lr: false
+  lr_scheduler: constant
+  seed: 250325
+  vae_loss: beta-vae
+  beta: 20.0
+  lambda: 1.0
+  recon_loss: l2
+  skewed_timesteps: false
+  t_eps: 0.0001
+  vae_t1_eps: 0.0
+  kl_free_bits_per_dim: 0.0
+  gmm_kl: vade
+  gmm_kl_mc_samples: 1
+  gmm_gamma_mc_samples: 1
+  gmm_gamma_use_mean: true
+  max_grad_norm: 5.0
+  save_path: results/
+  profiler: null
+  precision: 32-true
+  matmul_precision: medium
+  deterministic: true
+  deterministic_warn_only: true
+  cudnn_benchmark: false
+  accelerator: auto
+  devices: auto
+  checkpoint:
+    every_n_epochs: 100
+    save_last: true
+    filename: epoch-{epoch:04d}
+  ema:
+    enabled: true
+    decay: 0.999
+    start_step: 0
+    copy_buffers: true
+    warmup: false
+  grad_acc:
+    enabled: true
+    scheduling:
+      0: 1
+  sampler:
+    integrator: torchdiffeq
+    method: euler
+    steps: 150
+    edm_schedule: false
+    t0: 0.01
+    t1: 0.99
+    eps: 0.001
+    rtol: 0.00001
+    atol: 0.00001
+    fast:
+      t0: 0.98
+      steps: 4
+  cluster_metrics:
+    enabled: true
+    every_n_epochs: 1
+    on_train: true
+    on_val: true
+  vae_samples:
+    enabled: true
+    every_n_epochs: 1
+    sample_n: 100
+    log_raw: true
+    log_recon: true
+    log_prior: true
+  scatter:
+    enabled: true
+    every_n_epochs: 1
+    sample_n: 3000
+  ode:
+    enabled: true
+    every_n_epochs: 1
+    sample_n: 100
+    traj_steps: 10
+    traj_samples: 10
+    fast:
+      enabled: true
+  fid:
+    enabled: false
+    every_n_epochs: 20
+    num_examples: 5000
+    feature: 2048
+    use_fast: false
+  grad_logging:
+    enabled: false
+    every_n_steps: 1
